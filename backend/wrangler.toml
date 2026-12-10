@@ -1,0 +1,21 @@
+name = "rabbitahead-api"
+main = "index.js"
+compatibility_date = "2026-11-28"
+workers_dev = true
+
+[[d1_databases]]
+binding = "DB"
+database_name = "rabbitahead-db"
+database_id = "d59ce1e2-9585-412c-a4ce-844c14cc8bda"
+
+[[d1_databases]]
+binding = "LOTS_DB"
+database_name = "rabbit-lots"
+database_id = "f4601d7d-c345-4616-ac67-23100e825c35"
+
+[[r2_buckets]]
+binding = "STORAGE"
+bucket_name = "rabbitahead-storage"
+
+[vars]
+TICHUPAY_AMOUNT_UNIT = "BRL"

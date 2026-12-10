@@ -1,0 +1,17 @@
+# Worker de TESTE. Banco separado, sem PIX (sem TICHUPAY_*), sem e-mail e sem R2.
+# Publicar: npx wrangler deploy -c wrangler.teste.toml
+name = "rabbitahead-api-teste"
+main = "index.js"
+compatibility_date = "2026-11-28"
+workers_dev = true
+
+[[d1_databases]]
+binding = "DB"
+database_name = "rabbitahead-db-teste"
+database_id = "5fa3baf0-825a-4b71-afb8-8a5abe613fd8"
+
+# rabbit-lots real: o worker so faz SELECT nele (botao "Sincronizar rabbit-lots").
+[[d1_databases]]
+binding = "LOTS_DB"
+database_name = "rabbit-lots"
+database_id = "f4601d7d-c345-4616-ac67-23100e825c35"

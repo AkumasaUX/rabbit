@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data:; frame-src 'self' about:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Index Studio – prévia do perfil</title>
+<style>
+:root{
+  box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+  --bg:#f3f0fa;--panel:#fff;--line:#ddd5f0;--ink:#1e1633;--mute:#6d6485;--accent:#7c4dff;--accent-ink:#fff;--field:#faf8ff;
+  --stage:#e6e0f5;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){--bg:#0e0b18;--panel:#17122a;--line:#2f2650;--ink:#f1edfb;--mute:#a79dc4;--field:#0e0b18;--stage:#110d20}
+}
+:root[data-theme="dark"]{--bg:#0e0b18;--panel:#17122a;--line:#2f2650;--ink:#f1edfb;--mute:#a79dc4;--field:#0e0b18;--stage:#110d20}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*:before,*:after{box-sizing:inherit}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Poppins,system-ui,sans-serif;font-size:14px}
+header{padding:20px 24px 4px}
+h1{margin:0;font-size:22px;font-weight:700}
+header p{margin:4px 0 0;color:var(--mute);font-size:13px}
+.app{display:grid;grid-template-columns:minmax(300px,400px) 1fr;gap:20px;padding:16px 24px 32px;align-items:start}
+@media(max-width:860px){.app{grid-template-columns:minmax(0,1fr);padding:8px;gap:12px}.panel{min-width:0}.panel[aria-label="Prévia"]{padding:4px}.stage{padding:0!important}.devwrap{border-width:0!important}.tab{padding:8px 10px!important}}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:20px}
+.panel h2{margin:0 0 14px;font-size:16px}
+label,.lab{display:block;margin:14px 0 6px;font-size:12.5px;font-weight:500;color:var(--mute)}
+input[type=text],input[type=url],input[type=number],textarea{width:100%;background:var(--field);border:1px solid var(--line);border-radius:10px;padding:11px 12px;color:var(--ink);font:inherit}
+textarea{resize:vertical;min-height:74px}
+input:focus,textarea:focus,button:focus-visible,.drop:focus-within{outline:2px solid var(--accent);outline-offset:2px}
+.row{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.drop{display:flex;align-items:center;gap:12px;border:1.5px dashed var(--line);border-radius:12px;padding:10px;cursor:pointer;background:var(--field)}
+.drop input{position:absolute;opacity:0;width:1px;height:1px}
+.thumb{width:46px;height:46px;border-radius:10px;background:var(--line) center/cover no-repeat;flex:none}
+.drop.banner .thumb{width:84px}
+.drop b{font-weight:500;display:block}
+.drop small{color:var(--mute)}
+.link-btn{background:none;border:0;color:var(--accent);font:inherit;font-size:12px;cursor:pointer;margin-left:auto;padding:6px}
+.check{display:flex;align-items:center;gap:8px;margin-top:14px;color:var(--ink);font-size:13px}
+.actions{display:flex;gap:8px;margin-top:20px}
+.btn{border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:12px;padding:12px 16px;font:inherit;font-weight:600;cursor:pointer}
+.btn.main{flex:1;background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.hint{margin:10px 0 0;font-size:11.5px;color:var(--mute)}
+.err{color:#d6336c;font-size:12px;margin-top:4px;min-height:1em}
+
+/* palco da prévia */
+.stagebar{display:flex;gap:6px;margin-bottom:12px}
+.tab{border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:10px;padding:8px 14px;font:inherit;font-weight:500;cursor:pointer}
+.tab[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.stage{background:var(--stage);border-radius:14px;padding:24px;display:flex;justify-content:center;min-height:520px}
+.stage.full{position:fixed;inset:0;z-index:50;border-radius:0;overflow:auto;padding:56px 16px 32px}
+.closefull{display:none;position:fixed;top:calc(12px + env(safe-area-inset-top,0px));right:14px;z-index:60}
+.stage.full ~ .closefull,.closefull.on{display:block}
+
+/* perfil (baseado no Privacy do cliente) */
+.phone{width:100%;max-width:390px;background:#fff;color:#1c1c1e;border-radius:26px;overflow:hidden;box-shadow:0 10px 40px rgba(40,20,90,.25);font-family:Poppins,system-ui,sans-serif;height:max-content}
+.stage.desktop .phone{max-width:640px;border-radius:16px}
+.p-banner{position:relative;height:150px;background:linear-gradient(120deg,#8f6bff,#e0d6ff) center/cover no-repeat}
+.stage.desktop .p-banner{height:210px}
+.p-banner:after{content:"";position:absolute;inset:auto 0 0;height:56px;background:linear-gradient(transparent,rgba(0,0,0,.55))}
+.counts{position:absolute;z-index:2;inset:auto 0 8px;display:flex;justify-content:space-around;color:#fff;font-size:13px}
+.counts span{display:flex;align-items:center;gap:5px}
+.counts svg{width:15px;height:15px}
+.p-avatar{position:relative;z-index:3;width:92px;height:92px;margin:-46px 0 0 16px;border-radius:50%;border:4px solid #fff;background:#e7e0f4 center/cover no-repeat;display:grid;place-items:center}
+.p-avatar svg{width:52px;height:52px;fill:#a999c9}
+.p-info{padding:8px 16px 0}
+.p-name{display:flex;align-items:center;gap:6px;font-size:19px;font-weight:600}
+.p-name svg{width:18px;height:18px;fill:#1d9bf0}
+.p-user{color:#777;font-size:13px}
+.p-bio{margin:10px 0 0;font-size:13.5px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere}
+.p-bio.clamp{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.more{background:none;border:0;padding:4px 0;color:#7c4dff;font:inherit;font-size:13px;font-weight:500;cursor:pointer}
+.p-sub{padding:14px 16px 4px}
+.p-sub h3{margin:0 0 8px;font-size:14px;font-weight:600}
+.plan{display:flex;justify-content:space-between;width:100%;border:0;border-radius:30px;padding:14px 24px;font:inherit;font-weight:600;color:#4a3020;background:linear-gradient(90deg,#f5a662 0%,#f0b896 50%,#e8b4a8 100%);cursor:default}
+.promo{display:flex;justify-content:space-between;margin-top:10px;font-size:13px;font-weight:500;color:#555;padding:4px 2px}
+.p-tabs{display:flex;border-bottom:1px solid #eee;margin-top:10px}
+.p-tabs span{flex:1;text-align:center;padding:12px 0;font-size:13px;color:#888}
+.p-tabs span:first-child{color:#1c1c1e;font-weight:600;border-bottom:2px solid #1c1c1e}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:12px 16px 20px}
+.grid div{aspect-ratio:1;border-radius:8px;background:#efecf5;display:grid;place-items:center}
+.grid svg{width:20px;height:20px;fill:#a9a2bd}
+.demo{margin:0 16px 8px;padding:8px;border-radius:8px;background:#f2eefb;color:#5b2fd0;font-size:11px;text-align:center}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:12px;font-weight:500;max-width:90vw;z-index:70;opacity:0;pointer-events:none;transition:opacity .2s}
+.toast.on{opacity:1}
+.devwrap{width:100%;max-width:406px;height:776px;background:#fff;border-radius:28px;overflow:hidden;box-shadow:0 10px 40px rgba(40,20,90,.3);border:8px solid #1b1630}
+.devwrap iframe{width:100%;height:100%;border:0;display:block;background:#fff}
+.stage.desktop .devwrap{max-width:1112px;height:720px;border-radius:12px;border-width:6px}
+.stage.full .devwrap{max-width:none;height:calc(100vh - 80px);border-radius:12px;border-width:0}
+
+#demo-counts[hidden]{display:none!important}
+
+.stage{position:relative}.stage.full{position:fixed}.devwrap{position:relative}.devwrap iframe{filter:blur(9px);transition:filter .16s ease}.preview-cover{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;z-index:3;background:rgba(20,14,32,.18);color:white;text-align:center}.preview-cover span{background:#241b39;padding:10px 14px;border-radius:12px;font-size:13px;max-width:85%}.preview-reveal{display:flex;align-items:center;gap:8px;margin:0 0 10px;color:var(--mute);font-size:12px}.preview-reveal input{accent-color:var(--accent)}.stage:has(#reveal-preview:checked) .devwrap iframe{filter:none}.stage:has(#reveal-preview:checked) .preview-cover{display:none}.stage{flex-direction:column;align-items:center;justify-content:flex-start}.stage.full .devwrap{height:calc(100vh - 115px)}@media(hover:hover) and (pointer:fine){.devwrap:hover iframe{filter:none}.devwrap:hover .preview-cover{display:none}}@media(prefers-reduced-motion:reduce){.devwrap iframe{transition:none}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Index Studio</h1>
+  <p>Monte o seu perfil e veja como ele vai ficar antes de comprar.</p>
+</header>
+
+<main class="app">
+  <section class="panel" aria-label="Personalize seu perfil">
+    <h2>Personalize seu perfil</h2>
+
+    <span class="lab" style="margin-top:0">Foto de perfil</span>
+    <label class="drop" for="f-avatar"><span class="thumb" id="t-avatar"></span>
+      <span><b>Selecionar foto</b><small>JPG, PNG ou WebP até 8 MB</small></span>
+      <input id="f-avatar" type="file" accept="image/jpeg,image/png,image/webp">
+      <button type="button" class="link-btn" data-clear="avatar">Remover</button>
+    </label>
+
+    <span class="lab">Banner de capa</span>
+    <label class="drop banner" for="f-banner"><span class="thumb" id="t-banner"></span>
+      <span><b>Selecionar banner</b><small>Formato horizontal, até 8 MB</small></span>
+      <input id="f-banner" type="file" accept="image/jpeg,image/png,image/webp">
+      <button type="button" class="link-btn" data-clear="banner">Remover</button>
+    </label>
+
+    <label for="nome">Nome</label>
+    <input id="nome" type="text" maxlength="40" value="Meu perfil">
+    <label for="user">Nome de usuário</label>
+    <input id="user" type="text" maxlength="30" value="@meuperfil">
+    <label for="bio">Biografia</label>
+    <textarea id="bio" maxlength="400">Conheça meu trabalho</textarea>
+
+    <span class="lab">Planos (nome e valor)</span>
+    <div class="row2"><input id="pl1" type="text" maxlength="14" value="1 mês" aria-label="Plano 1" placeholder="Nome do plano 1"><input id="pr1" type="text" maxlength="12" value="R$ 9,89" aria-label="Valor do plano 1" placeholder="R$ 0,00"></div>
+    <div class="row2" style="margin-top:8px"><input id="pl2" type="text" maxlength="14" value="3 meses" aria-label="Plano 2" placeholder="Nome do plano 2"><input id="pr2" type="text" maxlength="12" value="R$ 14,90" aria-label="Valor do plano 2" placeholder="R$ 0,00"></div>
+    <div class="row2" style="margin-top:8px"><input id="pl3" type="text" maxlength="14" value="6 meses" aria-label="Plano 3" placeholder="Nome do plano 3"><input id="pr3" type="text" maxlength="12" value="R$ 29,94" aria-label="Valor do plano 3" placeholder="R$ 0,00"></div>
+
+    <div id="demo-counts"><span class="lab">Contadores de demonstração (não publicados)</span>
+    <div class="row">
+      <input id="c-fotos" type="text" maxlength="8" value="585" aria-label="Fotos">
+      <input id="c-videos" type="text" maxlength="8" value="390" aria-label="Vídeos">
+      <input id="c-likes" type="text" maxlength="8" value="71.5K" aria-label="Curtidas">
+    </div>
+    <span class="lab">Abas de demonstração (não publicadas)</span>
+    <div class="row2">
+      <input id="t-posts" type="text" maxlength="8" value="556" aria-label="Postagens">
+      <input id="t-midias" type="text" maxlength="8" value="975" aria-label="Mídias">
+    </div>
+
+    </div><span class="lab">Links HTTPS (Instagram, X, TikTok)</span>
+    <input id="l-ig" type="url" placeholder="https://instagram.com/..." inputmode="url" aria-label="Link do Instagram">
+    <input id="l-x" type="url" placeholder="https://x.com/..." inputmode="url" aria-label="Link do X" style="margin-top:8px">
+    <input id="l-tt" type="url" placeholder="https://tiktok.com/@..." inputmode="url" aria-label="Link do TikTok" style="margin-top:8px">
+    <div class="err" id="err" role="alert"></div>
+
+    
+
+    <div id="legacy-fields"></div>
+    <div class="actions">
+      <button class="btn main" id="confirmar" type="button">Confirmar e comprar</button>
+      <button class="btn" id="restaurar" type="button">Restaurar</button>
+    </div>
+    <p class="hint">Use apenas conteúdo e links autorizados.</p>
+  </section>
+
+  <section class="panel" aria-label="Prévia">
+    <div class="stagebar" role="group" aria-label="Modo de visualização">
+      <button class="tab" data-mode="mobile" aria-pressed="true">Mobile</button>
+      <button class="tab" data-mode="desktop" aria-pressed="false">Desktop</button>
+      <button class="tab" data-mode="full" aria-pressed="false">Tela cheia</button>
+    </div>
+    <div class="stage" id="stage"><label class="preview-reveal"><input type="checkbox" id="reveal-preview"> Manter prévia visível (toque ou teclado)</label>
+      <div class="devwrap" id="devwrap"><iframe sandbox="allow-popups allow-popups-to-escape-sandbox" id="frame" title="Prévia do perfil"></iframe><div class="preview-cover" aria-hidden="true"><span>Passe o mouse ou marque a opção para visualizar a amostra</span></div></div>
+    </div>
+    <button class="btn closefull" id="closefull" type="button">Fechar tela cheia</button>
+  </section>
+</main>
+<div class="toast" id="toast" role="status"></div>
+
+
+<script type="module" src="studio-adapter.js?v=6.3.4"></script>
+</body></html>

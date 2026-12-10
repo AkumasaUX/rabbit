@@ -1,0 +1,5 @@
+CREATE TABLE IF NOT EXISTS factory_templates (id TEXT PRIMARY KEY, product_id TEXT NOT NULL REFERENCES products(id), storage_key TEXT NOT NULL, created_at TEXT DEFAULT CURRENT_TIMESTAMP);
+CREATE TABLE IF NOT EXISTS factory_active (product_id TEXT PRIMARY KEY REFERENCES products(id), template_id TEXT NOT NULL REFERENCES factory_templates(id));
+CREATE TABLE IF NOT EXISTS factory_snapshots (order_id TEXT NOT NULL REFERENCES orders(id), product_id TEXT NOT NULL REFERENCES products(id), template_id TEXT NOT NULL REFERENCES factory_templates(id), config TEXT NOT NULL, PRIMARY KEY(order_id,product_id));
+CREATE TABLE IF NOT EXISTS factory_instances (id TEXT PRIMARY KEY, order_id TEXT NOT NULL, product_id TEXT NOT NULL, config TEXT NOT NULL, active INTEGER NOT NULL DEFAULT 1, created_at TEXT DEFAULT CURRENT_TIMESTAMP, UNIQUE(order_id,product_id), FOREIGN KEY(order_id,product_id) REFERENCES factory_snapshots(order_id,product_id));
+CREATE TABLE IF NOT EXISTS factory_history (id TEXT PRIMARY KEY, instance_id TEXT NOT NULL REFERENCES factory_instances(id), config TEXT NOT NULL, created_at TEXT DEFAULT CURRENT_TIMESTAMP);

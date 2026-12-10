@@ -1,0 +1,543 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RABBITAHEAD | Admin Center</title>
+<style>
+:root {
+  --bg:#08080d;
+  --panel:#140b24;
+  --purple:#8b5cf6;
+  --neon:#c084fc;
+  --muted:#a49ab5;
+  --border:#39244e;
+}
+* {box-sizing:border-box}
+body {
+  margin:0;
+  background:var(--bg);
+  color:white;
+  font-family:Arial,sans-serif;
+}
+[hidden] {display:none!important}
+h1,h2,h3 {margin-top:0}
+.brand {
+  font-size:23px;
+  font-weight:900;
+  letter-spacing:1px;
+}
+.brand span {color:var(--neon)}
+small {color:var(--muted)}
+button,input,select,textarea {
+  font:inherit;
+  border-radius:8px;
+}
+input,select,textarea {
+  width:100%;
+  background:#0c0912;
+  color:white;
+  border:1px solid var(--border);
+  padding:12px;
+  margin:7px 0;
+}
+button {
+  border:1px solid var(--border);
+  background:var(--purple);
+  color:white;
+  padding:11px 16px;
+  cursor:pointer;
+  transition:background .2s;
+}
+button:hover {background:#7041db}
+button:disabled {opacity:.5;cursor:wait}
+.login {
+  min-height:100vh;
+  display:grid;
+  place-items:center;
+  padding:20px;
+}
+.login-card {
+  width:100%;
+  max-width:420px;
+  padding:35px;
+  background:var(--panel);
+  border:1px solid var(--border);
+  border-radius:18px;
+  box-shadow:0 0 50px #8b5cf619;
+}
+.login-card button {width:100%;margin-top:12px}
+.layout {
+  display:grid;
+  grid-template-columns:245px 1fr;
+  min-height:100vh;
+}
+aside {
+  background:#0e0a16;
+  padding:24px 16px;
+  border-right:1px solid var(--border);
+}
+nav {margin-top:35px}
+nav button {
+  width:100%;
+  text-align:left;
+  margin-bottom:8px;
+  background:transparent;
+}
+nav button:hover {background:var(--panel)}
+main {padding:30px;min-width:0}
+header {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  margin-bottom:25px;
+}
+.cards {
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(160px,1fr));
+  gap:16px;
+}
+.card,.panel {
+  background:var(--panel);
+  border:1px solid var(--border);
+  border-radius:12px;
+  padding:22px;
+}
+.card strong {
+  display:block;
+  font-size:28px;
+  color:var(--neon);
+  margin-top:12px;
+}
+.panel {margin-top:20px}
+.product {
+  border:1px solid var(--border);
+  padding:18px;
+  margin:12px 0;
+  border-radius:10px;
+}
+.product img {
+  width:120px;
+  height:85px;
+  object-fit:cover;
+  border-radius:8px;
+}
+.actions {
+  display:flex;
+  gap:8px;
+  flex-wrap:wrap;
+  margin-top:12px;
+}
+.status {color:var(--neon)}
+#notice {white-space:pre-wrap;color:var(--neon)}
+@media(max-width:750px) {
+  .layout {grid-template-columns:1fr}
+  main {padding:16px}
+  aside {border-right:0}
+}
+
+body{font-family:system-ui,Segoe UI,sans-serif;background:radial-gradient(ellipse at 85% 0%,#160e25 0%,#08080d 48%);min-height:100vh} .layout{grid-template-columns:260px minmax(0,1fr)} aside{position:sticky;top:0;height:100vh;background:#0d0a14;padding:30px 20px} nav button{border-color:transparent;color:#c6bcd5;padding:14px;display:flex;align-items:center;gap:12px} nav button:hover,nav button.selected{background:#25153d;color:#e3c7ff;border-color:#49316a} main{padding:36px;max-width:1600px;width:100%;margin:auto;align-self:start} header{border-bottom:1px solid var(--border);padding-bottom:22px} header h2{margin:0;font-size:26px} #adminName{background:#20142f;padding:10px 16px;border-radius:30px} .card,.panel,.product{background:linear-gradient(145deg,#1b112b,#100c19);box-shadow:0 8px 24px #0002;border-radius:16px} .card{min-height:135px} .card strong{font-size:30px} .card:hover,.product:hover{border-color:#7952ad} .product{display:grid;grid-template-columns:140px 1fr;gap:12px 20px;align-items:center;padding:20px} .product img{width:140px;height:100px;grid-row:span 3} .product h3,.product p{margin:0} .product .actions{margin:0;grid-column:2} .product:not(:has(img)){grid-template-columns:1fr} .product:not(:has(img)) .actions{grid-column:1} button{transition:background .18s,border-color .18s,box-shadow .18s} button:hover{box-shadow:0 3px 15px #8b5cf633} button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--neon);outline-offset:2px} .panel{max-width:850px;padding:28px} .panel label{display:block;margin-top:12px;color:#d6c8e8;font-size:14px} .toolbar{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:18px 0} .toolbar input{flex:2;min-width:180px} .toolbar select{flex:1;min-width:130px} .toolbar button{white-space:nowrap} .section-note{color:var(--muted);margin:20px 0} .preview{max-width:100%;max-height:240px;object-fit:contain;border-radius:12px;margin:12px 0} .navicon{width:22px;text-align:center;color:var(--neon)} .login-card{padding:40px} @media(max-width:750px){.layout{grid-template-columns:1fr}aside{position:static;height:auto;padding:18px}nav{margin-top:18px;display:grid;grid-template-columns:1fr 1fr;gap:6px}main{padding:18px}.product{grid-template-columns:1fr}.product .actions{grid-column:1}.product img{grid-row:auto;width:100%;height:160px}.cards{grid-template-columns:repeat(2,minmax(0,1fr))}} @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+main{margin:0 auto;align-self:start;max-width:none}.editor-workspace{display:grid;grid-template-columns:minmax(280px,340px) minmax(0,1fr);gap:16px;align-items:start}.editor-controls{background:#140b24;border:1px solid var(--border);border-radius:14px;padding:16px;min-width:0}.editor-tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:12px 0}.editor-tabs button{font-size:12px;padding:10px 5px;background:#20152f}.editor-tabs button[aria-pressed=true]{background:#7041db;border-color:#c084fc}.editor-fields{max-height:48vh;overflow:auto;padding-right:5px}.editor-field label{display:block;font-size:13px;color:#d6c8e8;margin-top:10px;overflow-wrap:anywhere}.editor-field textarea{resize:vertical}.editor-actions{display:grid;gap:8px;margin-top:12px}.editor-status{font-size:12px;color:#c084fc;margin:0}.editor-workspace>.panel{margin:0;max-width:none;min-width:0;padding:14px;position:sticky;top:12px}.editor-workspace iframe{display:block;margin:auto;max-width:100%}.editor-workspace>.panel:fullscreen{background:#08080d;padding:20px;overflow:auto}.editor-workspace>.panel:fullscreen iframe{height:85vh!important}@media(max-width:1100px){.editor-workspace{grid-template-columns:1fr}.editor-workspace>.panel{position:static}.editor-fields{max-height:40vh}}
+</style>
+<link rel="stylesheet" href="intelligence-admin.css?v=6.9.1">
+</head>
+<body>
+
+<section class="login" id="loginView">
+  <form class="login-card" id="loginForm">
+    <div class="brand">RABBIT<span>AHEAD</span></div>
+    <p><small>ADMIN CENTER</small></p>
+    <h2>Acesso administrativo</h2>
+    <input id="email" type="email" placeholder="E-mail" required>
+    <input id="password" type="password" placeholder="Senha" required>
+    <button type="submit">Entrar no painel</button>
+    <p id="loginError" role="alert"></p>
+  </form>
+</section>
+
+<div class="layout" id="adminView" hidden>
+  <aside>
+    <div class="brand">RABBIT<span>AHEAD</span></div>
+    <small>ADMIN CENTER V6</small>
+    <nav>
+      <button id="dashboardBtn"><span class="navicon" aria-hidden="true">▦</span>Visão geral</button>
+      <button id="productsBtn"><span class="navicon" aria-hidden="true">▤</span>Central de Index</button>
+      <button id="createBtn"><span class="navicon" aria-hidden="true">＋</span>Cadastrar Index</button>
+      <button id="siteBtn">Editar site</button>
+      <button id="logoutBtn"><span class="navicon" aria-hidden="true">↪</span>Sair da conta</button>
+    </nav>
+  </aside>
+
+  <main>
+    <header>
+      <h2 id="pageTitle">Visão geral</h2>
+      <small id="adminName"></small>
+    </header>
+    <p id="notice" role="status"></p>
+    <section id="content"></section>
+  </main>
+</div>
+
+<script>
+const API = "https://rabbitahead-api.marcianokaue4.workers.dev";
+let token = null;
+
+const $ = id => document.getElementById(id);
+function selectNav(id){for(const b of document.querySelectorAll("nav button")){b.classList.toggle("selected",b.id===id);if(b.id===id)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current");}}
+
+async function api(path, options = {}) {
+  const headers = new Headers(options.headers || {});
+
+  if (token) {
+    headers.set("Authorization", "Bearer " + token);
+  }
+
+  if (options.body && !(options.body instanceof FormData)) {
+    headers.set("Content-Type", "application/json");
+  }
+
+  let response;
+  try {
+    response = await fetch(API + path, { ...options, headers });
+  } catch (error) {
+    throw new Error("Não foi possível conectar à API. Verifique a conexão e a publicação do Worker (/health).");
+  }
+
+  const data = await response.json();
+
+  if (!response.ok) {
+    throw new Error(data.error || "Falha na requisicao");
+  }
+
+  return data;
+}
+
+function money(cents) {
+  return (cents / 100).toLocaleString("pt-BR", {
+    style:"currency", currency:"BRL"
+  });
+}
+
+function notice(message) {
+  $("notice").textContent = message;
+}
+
+async function run(fn) {
+  notice("");
+  try {
+    await fn();
+  } catch (error) {
+    notice(error.message);
+  }
+}
+
+$("loginForm").onsubmit = async event => {
+  event.preventDefault();
+  $("loginError").textContent = "";
+
+  const button = event.target.querySelector("button");
+  button.disabled = true;
+
+  try {
+    const data = await api("/auth/login", {
+      method:"POST",
+      body:JSON.stringify({
+        email:$("email").value,
+        password:$("password").value
+      })
+    });
+
+    token = data.token;
+
+    if (data.user.role !== "admin") {
+      throw new Error("Acesso administrativo negado");
+    }
+
+    $("adminName").textContent = data.user.name;
+    $("loginView").hidden = true;
+    $("adminView").hidden = false;
+    await run(dashboard);
+
+  } catch (error) {
+    token = null;
+    $("loginError").textContent = error.message;
+  } finally {
+    $("password").value = "";
+    button.disabled = false;
+  }
+};
+
+async function dashboard() {
+  const data = await api("/admin/dashboard");
+  selectNav("dashboardBtn");
+  $("pageTitle").textContent = "Visão geral";
+  $("content").replaceChildren();
+
+  const cards = document.createElement("div");
+  cards.className = "cards";
+
+  const metrics = [
+    ["Faturamento",money(data.revenue_cents)],
+    ["Pedidos",data.orders],
+    ["Clientes",data.customers],
+    ["Produtos",data.products],
+    ["Produtos ativos",data.active_products]
+  ];
+
+  for (const [label,value] of metrics) {
+    const card = document.createElement("div");
+    card.className = "card";
+
+    const title = document.createElement("small");
+    title.textContent = label;
+
+    const number = document.createElement("strong");
+    number.textContent = value;
+
+    card.append(title,number);
+    cards.append(card);
+  }
+
+  $("content").append(cards);
+  const note = document.createElement("p"); note.className="section-note"; note.textContent="Indicadores atuais do banco de dados. Histórico temporal ainda não disponível."; $("content").append(note);
+}
+
+function action(label,fn) {
+  const button = document.createElement("button");
+  button.textContent = label;
+  button.onclick = () => run(fn);
+  return button;
+}
+
+async function products() {
+  const data = await api("/admin/products");
+  selectNav("productsBtn");
+  $("pageTitle").textContent = "Central de Index";
+  $("content").replaceChildren();
+
+  const toolbar = document.createElement("div"); toolbar.className="toolbar";
+  const search = document.createElement("input"); search.placeholder="Pesquisar Index..."; search.setAttribute("aria-label","Pesquisar Index");
+  const category = document.createElement("select"); category.setAttribute("aria-label","Categoria");
+  const status = document.createElement("select"); status.setAttribute("aria-label","Status");
+  function opt(el,value,label){const o=document.createElement("option");o.value=value;o.textContent=label;el.append(o);}
+  opt(category,"","Todas as categorias"); for(const c of new Set(data.products.map(p=>p.category_name))) opt(category,c,c);
+  opt(status,"","Todos os status");opt(status,"1","Ativos");opt(status,"0","Desativados");
+  toolbar.append(search,category,status,action("Cadastrar novo Index",()=>productForm())); $("content").append(toolbar);
+  const empty=document.createElement("p");empty.className="section-note";empty.textContent="Nenhum Index encontrado.";empty.hidden=true;$("content").append(empty);
+  const entries=[];
+  function filter(){let count=0;for(const [p,card] of entries){const match=(p.name+" "+p.slug).toLowerCase().includes(search.value.toLowerCase())&&(!category.value||p.category_name===category.value)&&(!status.value||String(Number(Boolean(p.active)))===status.value);card.hidden=!match;if(match)count++;}empty.hidden=count!==0;}
+  search.oninput=category.onchange=status.onchange=filter;
+
+  for (const product of data.products) {
+    const card = document.createElement("article");
+    card.className = "product";
+
+    if (product.image_url) {
+      try {
+        const url = new URL(product.image_url);
+        if (url.protocol === "https:") {
+          const img = document.createElement("img");
+          img.src = url.href;
+          img.alt = product.name;
+          card.append(img);
+        }
+      } catch {}
+    }
+
+    const name = document.createElement("h3");
+    name.textContent = product.name;
+
+    const details = document.createElement("p");
+    details.textContent =
+      product.category_name + " | " +
+      money(product.price_cents) + " | " +
+      (product.active ? "Ativo" : "Desativado");
+
+    const actions = document.createElement("div");
+    actions.className = "actions";
+
+    actions.append(
+      action("Editar", () => productForm(product)),
+      action(product.active ? "Desativar" : "Ativar", async () => {
+        await api("/admin/products/" + product.id, {
+          method:"PATCH",
+          body:JSON.stringify({active:!product.active})
+        });
+        await products();
+        notice("Status atualizado.");
+      }),
+      action("Enviar imagem", () => uploadForm(product,false)),
+      action("Enviar ZIP", () => uploadForm(product,true))
+    );
+
+    card.append(name,details,actions);
+    $("content").append(card); entries.push([product,card]);
+  }
+  filter();
+}
+
+async function productForm(product = null) {
+  selectNav(product ? "productsBtn" : "createBtn");
+  const data = await api("/catalog/categories");
+
+  $("pageTitle").textContent =
+    product ? "Editar Index" : "Cadastrar Index";
+
+  $("content").innerHTML = `
+    <form class="panel" id="productForm">
+      <label>Nome do produto</label>
+      <input id="pName" required maxlength="150">
+      <label>Identificador (slug)</label>
+      <input id="pSlug" required pattern="[a-z0-9-]+">
+      <label>Categoria</label>
+      <select id="pCategory"></select>
+      <label>Descricao</label>
+      <textarea id="pDescription" rows="5"></textarea>
+      <label>Preco em reais</label>
+      <input id="pPrice" type="number" min="0"
+             max="1000000" step="0.01" required>
+      <label>Status</label>
+      <select id="pActive">
+        <option value="0">Desativado</option>
+        <option value="1">Ativo</option>
+      </select>
+      <button type="submit">Salvar produto</button>
+    </form>
+  `;
+
+  for (const category of data.categories) {
+    const option = document.createElement("option");
+    option.value = category.id;
+    option.textContent = category.name;
+    $("pCategory").append(option);
+  }
+
+  if (product) {
+    $("pName").value = product.name;
+    $("pSlug").value = product.slug;
+    $("pCategory").value = product.category_id;
+    $("pDescription").value = product.description || "";
+    $("pPrice").value = product.price_cents / 100;
+    $("pActive").value = product.active ? "1" : "0";
+  }
+
+  $("productForm").onsubmit = event => {
+    event.preventDefault();
+
+    run(async () => {
+      const button = event.target.querySelector("button");
+      button.disabled = true;
+
+      try {
+        await api(
+          "/admin/products" + (product ? "/" + product.id : ""),
+          {
+            method:product ? "PATCH" : "POST",
+            body:JSON.stringify({
+              name:$("pName").value,
+              slug:$("pSlug").value,
+              category_id:$("pCategory").value,
+              description:$("pDescription").value,
+              price_cents:Math.round(Number($("pPrice").value)*100),
+              active:$("pActive").value === "1"
+            })
+          }
+        );
+
+        await products();
+        notice("Produto salvo com sucesso.");
+      } finally {
+        button.disabled = false;
+      }
+    });
+  };
+}
+
+function uploadForm(product,isZip) {
+  $("pageTitle").textContent =
+    isZip ? "Enviar entregavel ZIP" : "Enviar imagem";
+
+  $("content").innerHTML = `
+    <form class="panel" id="uploadForm">
+      <h3 id="uploadTitle"></h3>
+      <input type="file" id="uploadFile" required>
+      <img id="filePreview" class="preview" alt="Prévia da imagem" hidden>
+       <div id="versionField" hidden>
+        <label>Versao do arquivo</label>
+        <input id="version" value="1.0">
+      </div>
+      <div id="convertHostedField" hidden>
+        <label><input type="checkbox" id="convertHosted"> Substituir Studio por entrega de ZIP comum (somente produto hospedado)</label>
+        <p class="section-note">Marque apenas para um ZIP proprio ou autorizado, sem dados de acesso de terceiros. Compras hospedadas antigas permanecem intactas. Produtos premium continuam sujeitos a revisao.</p>
+      </div>
+      <button type="submit">Enviar arquivo</button>
+    </form>
+  `;
+
+  $("uploadTitle").textContent = product.name;
+  $("uploadFile").accept = isZip ? ".zip" : ".png,.jpg,.jpeg,.webp";
+  $("versionField").hidden = !isZip;
+  $("convertHostedField").hidden = !isZip;
+  $("uploadFile").onchange = () => {const file=$("uploadFile").files[0];const preview=$("filePreview");preview.hidden=true;if(!isZip&&file&&file.type.startsWith("image/")){const reader=new FileReader();reader.onload=()=>{preview.src=reader.result;preview.hidden=false;};reader.readAsDataURL(file);}};
+
+  $("uploadForm").onsubmit = event => {
+    event.preventDefault();
+
+    run(async () => {
+      const button = event.target.querySelector("button");
+      button.disabled = true;
+
+      try {
+        const form = new FormData();
+        form.append("file",$("uploadFile").files[0]);
+        form.append("product_id",product.id);
+
+        if (isZip) {
+          form.append("version",$("version").value);
+          if ($("convertHosted").checked) {
+            if (!confirm("Confirma que o ZIP e proprio ou autorizado e substituira o Studio apenas para novas compras?")) return;
+            form.append("convert_hosted","1");
+            form.append("authorized_zip","1");
+          }
+        }
+
+        await api(
+          isZip ? "/admin/storage/upload" : "/admin/images/upload",
+          {method:"POST",body:form}
+        );
+
+        await products();
+        notice("Arquivo enviado com sucesso.");
+      } finally {
+        button.disabled = false;
+      }
+    });
+  };
+}
+
+$("dashboardBtn").onclick = () => run(dashboard);
+$("productsBtn").onclick = () => run(products);
+$("createBtn").onclick = () => run(() => productForm());
+
+$("logoutBtn").onclick = async () => {
+  try {
+    await api("/auth/logout",{method:"POST"});
+  } catch {
+    alert("Nao foi possivel confirmar a revogacao da sessao.");
+  } finally {
+    token = null;
+    $("content").replaceChildren();
+    $("adminView").hidden = true;
+    $("loginView").hidden = false;
+  }
+};
+</script>
+<script src="site-admin.js?v=6.9.21"></script><script src="live-preview.js?v=69.48"></script><script src="factory-admin.js"></script><script src="premium-admin.js?v=6.5.0"></script><script src="stock-admin.js?v=69.49"></script><script src="stock-vitrine-admin.js?v=69.48"></script>
+<script src="intelligence-admin.js?v=69.24"></script>
+<script src="gallery-admin.js?v=69.45"></script>
+<script src="updating-admin.js?v=69.39"></script>
+<script src="categories-admin.js?v=69.43"></script>
+<script src="order-admin.js?v=69.44"></script>
+<script src="funnel-admin.js?v=69.49"></script>
+</body>
+</html>
