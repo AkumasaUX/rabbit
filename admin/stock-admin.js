@@ -27,7 +27,7 @@ function authorizedBlockLines(data) {
   return parts;
 }
 function formatAuthorizedBlock(data, newline = "\n") {
-  const parts = authorizedBlockLines(data);
+  const parts = authorizedBlockLines(data) || (/^(?:Usuário|E-mail|Senha):/.test(String(data ?? "")) ? String(data).split(" | ") : null);
   return parts ? parts.join(newline) : String(data ?? "");
 }
 function formatAuthorizedList(records, newline = "\n") {
@@ -353,7 +353,7 @@ function formatAuthorizedList(records, newline = "\n") {
      const controls=[...document.querySelectorAll('#content [data-st]')];controls.forEach(x=>x.disabled=true);area.disabled=true;target.disabled=true;
      try{
       const r=await send('/admin/stock/import-contas','POST',{contas,onde:o.name});
-      say('Pronto: '+r.added+' conta(s) adicionada(s) ao rabbit-lots'+(r.duplicates?'; '+r.duplicates+' já existiam':'')+'.\nUse "Sincronizar promover" para trazer ao estoque.',true);
+      say('Pronto: '+r.added+' conta(s) adicionada(s) ao rabbit-lots'+(r.duplicates?'; '+r.duplicates+' já existiam':'')+(r.invalid?'; '+r.invalid+' recusada(s) (falta senha ou tem caractere | )':'')+'.\nUse "Sincronizar promover" para trazer ao estoque.',true);
       area.value='';contas=[];contaMode=false;
      }catch(err){say('Erro: '+err.message);}
      finally{busy=false;area.disabled=false;target.disabled=false;controls.forEach(x=>x.disabled=false);paint();}

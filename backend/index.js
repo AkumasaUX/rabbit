@@ -24193,7 +24193,8 @@ function wrap(text, max = 66) {
 }
 __name(wrap, "wrap");
 function authorizedPdf(record2) {
-  const parsed = parseStockInput(record2, "linhas");
+  const account = accountLine(record2);
+  const parsed = account ? { records: [account] } : parseStockInput(record2, "linhas");
   if (parsed.records.length !== 1) throw Error("Registro inv\xE1lido");
   const lines = parsed.records[0].split(" | ").flatMap((s) => [...wrap(s), ""]);
   const pages = [];
@@ -24850,6 +24851,39 @@ async function r2KeysFor(env, where, args) {
   return rows2.results.map((r) => r.r2_key);
 }
 __name(r2KeysFor, "r2KeysFor");
+var ACCOUNT_FIELDS = [["usuario", "Usu\xE1rio"], ["senha", "Senha"], ["email", "E-mail"], ["senha_email", "Senha E-mail"]];
+var accountValueOk = (v) => v.length <= 300 && !/[|\x00-\x1f\x7f]/.test(v);
+function accountData(c) {
+  const parts = [];
+  for (const [k, label] of ACCOUNT_FIELDS) {
+    const v = String(c?.[k] ?? "").trim();
+    if (!v) continue;
+    if (!accountValueOk(v)) return null;
+    parts.push(label + ": " + v);
+  }
+  const has = (k) => String(c?.[k] ?? "").trim() !== "";
+  if (!(has("usuario") || has("email")) || !has("senha")) return null;
+  return parts.join(" | ");
+}
+__name(accountData, "accountData");
+function accountLine(data) {
+  if (typeof data !== "string" || /[\r\n]/.test(data)) return null;
+  const head = data.slice(0, data.indexOf(":"));
+  if (data.includes(" | ") || ACCOUNT_FIELDS.some((f) => f[1] === head)) {
+    const c = {};
+    for (const seg of data.split(" | ")) {
+      const i = seg.indexOf(":");
+      const field = ACCOUNT_FIELDS.find((f) => f[1] === seg.slice(0, i));
+      if (i < 1 || !field || field[0] in c) return null;
+      c[field[0]] = seg.slice(i + 1).trim();
+    }
+    return accountData(c);
+  }
+  const m = /^([^\s:|]+):(.+)$/.exec(data);
+  if (!m) return null;
+  return accountData(m[1].includes("@") ? { email: m[1], senha: m[2] } : { usuario: m[1], senha: m[2] });
+}
+__name(accountLine, "accountLine");
 async function syncLots(env, user) {
   if (!env.LOTS_DB) return json9({ error: "LOTS_DB não configurado" }, 503);
   const contas = await env.LOTS_DB.prepare(
@@ -24865,9 +24899,14 @@ async function syncLots(env, user) {
     const onde = (conta.onde || "").trim().toLowerCase();
     const offer = offerMap.get(onde);
     if (!offer) { skipped++; if (errors.length < 20) errors.push({ lots_id: conta.id, onde: conta.onde, error: "Produto não encontrado" }); continue; }
-    const data = conta.email + ":" + conta.senha;
+    const legacy = conta.email + ":" + conta.senha;
+    let extra = null;
+    try { extra = conta.lote ? JSON.parse(conta.lote) : null; } catch {}
+    if (!extra || typeof extra !== "object") extra = String(conta.email).includes("@") ? { email: conta.email } : { usuario: conta.email };
+    const data = accountData({ ...extra, senha: extra.senha || conta.senha }) || legacy;
     const fp = await fingerprint(offer.id, data);
-    const existing = await env.DB.prepare("SELECT 1 FROM stock_items WHERE offer_id = ? AND fingerprint = ?").bind(offer.id, fp).first();
+    const fpLegacy = await fingerprint(offer.id, legacy);
+    const existing = await env.DB.prepare("SELECT 1 FROM stock_items WHERE offer_id = ? AND fingerprint IN (?, ?)").bind(offer.id, fp, fpLegacy).first();
     if (existing) continue;
     const id = [...new Uint8Array(crypto.getRandomValues(new Uint8Array(16)))].map(b => b.toString(16).padStart(2, "0")).join("");
     await env.DB.prepare("INSERT OR IGNORE INTO stock_items (id, offer_id, data, fingerprint) VALUES (?, ?, ?, ?)").bind(id, offer.id, data, fp).run();
@@ -24952,11 +24991,13 @@ async function stockAdminRoute(request, env, path, user) {
       return json9({ error: "Envie de 1 a 2000 contas" }, 400);
     const onde = String(body.onde || "").trim();
     if (!onde) return json9({ error: "Informe o produto (onde)" }, 400);
-    let added = 0, duplicates = 0;
-    for (const c of body.contas) {
-      const email = String(c.email || c.usuario || "").trim();
-      const senha = String(c.senha || "").trim();
-      if (!email || !senha) continue;
+    let added = 0, duplicates = 0, invalid = 0;
+    for (const raw of body.contas) {
+      const c = {};
+      for (const [k] of ACCOUNT_FIELDS) if (raw?.[k] != null && String(raw[k]).trim()) c[k] = String(raw[k]).trim();
+      if (!accountData(c)) { invalid++; continue; }
+      const email = c.email || c.usuario;
+      const senha = c.senha;
       const dup = await env.LOTS_DB.prepare(
         "SELECT 1 FROM contas WHERE email=? AND senha=? AND onde=?"
       ).bind(email, senha, onde).first();
@@ -24967,8 +25008,8 @@ async function stockAdminRoute(request, env, path, user) {
       ).bind(email, senha, onde, lote).run();
       added++;
     }
-    await audit4(env, user, "stock.import_contas", { added, duplicates, onde });
-    return json9({ success: true, added, duplicates });
+    await audit4(env, user, "stock.import_contas", { added, duplicates, invalid, onde });
+    return json9({ success: true, added, duplicates, invalid });
   }
   if (path === "/admin/stock/offers" && method === "GET") {
     return json9({ offers: await listOffers(env) });
@@ -25281,7 +25322,7 @@ function authorizedLine(data) {
     const parsed = parseStockInput(data, "linhas");
     return parsed.records.length === 1 ? parsed.records[0] : null;
   } catch {
-    return null;
+    return accountLine(data);
   }
 }
 __name(authorizedLine, "authorizedLine");

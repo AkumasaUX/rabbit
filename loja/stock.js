@@ -211,8 +211,22 @@ function parseDeliveredInput(text,mode='auto'){
    const parsed=parseDeliveredInput(raw,'linhas');
    if(parsed.records.length!==1)return [];
    return parsed.records[0].split(' | ').map(line=>{const i=line.indexOf(':');return {label:line.slice(0,i),value:line.slice(i+1).trim()}});
-  }catch{return []}
+  }catch{return accountFields(data)}
  }
+ const ACCOUNT_LABELS=['Usuário','Senha','E-mail','Senha E-mail'];
+ function accountFields(data){
+  const raw=String(data??'');
+  if(!raw||/[\r\n]/.test(raw))return [];
+  const fields=[];
+  for(const seg of raw.split(' | ')){
+   const i=seg.indexOf(':'),label=seg.slice(0,i),value=seg.slice(i+1).trim();
+   if(i<1||!ACCOUNT_LABELS.includes(label)||!value||fields.some(f=>f.label===label))return [];
+   fields.push({label,value});
+  }
+  const has=l=>fields.some(f=>f.label===l);
+  return (has('Usuário')||has('E-mail'))&&has('Senha')?fields:[];
+ }
+ const isAccount=fields=>fields.length&&fields.every(f=>ACCOUNT_LABELS.includes(f.label));
  const deliveryText=fields=>fields.map(x=>x.label+': '+x.value).join(' | ');
  const paidOrder=o=>o?.status==='paid'&&Array.isArray(o.accounts);
  function deliveredRecords(o){return paidOrder(o)?o.accounts.map(a=>deliveryFields(a.data)).filter(a=>a.length):[];}
@@ -227,6 +241,9 @@ function parseDeliveredInput(text,mode='auto'){
   if(a.kind==='pdf'&&a.filename)return `<div style="padding:12px;border:1px solid var(--border);border-radius:8px;margin:8px 0"><b>Unidade ${i+1} · ${safe(a.filename)}</b><p>PDF original</p><button class="btn o s" data-a="stockPdf:${safe(id)}:${safe(a.id)}">${I('dl')}Baixar PDF</button></div>`;
   const fields=deliveryFields(a.data);
   if(!fields.length)return `<div style="padding:12px;border:1px solid var(--border);border-radius:8px;margin:8px 0"><b>Unidade ${i+1}</b><p>Registro não compatível com a entrega autorizada. Fale com o suporte.</p></div>`;
+  if(isAccount(fields))return `<div style="padding:12px;border:1px solid var(--border);border-radius:8px;margin:8px 0"><b>Conta ${i+1}</b>`
+   +fields.map((x,j)=>`<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:6px 0"><span style="min-width:110px;color:var(--mut)">${safe(x.label)}</span><code style="overflow-wrap:anywhere">${safe(x.value)}</code><button class="btn o s" data-a="stockCopyField:${safe(id)}:${i}:${j}">Copiar</button></div>`).join('')
+   +`<button class="btn o s" data-a="stockCopy:${safe(id)}:${i}">Copiar tudo</button> <button class="btn o s" data-a="stockPdf:${safe(id)}:${safe(a.id)}">${I('dl')}Baixar PDF</button></div>`;
   return `<div style="padding:12px;border:1px solid var(--border);border-radius:8px;margin:8px 0"><b>Unidade ${i+1}</b> ${expiryBadge(fields,a.state)}<div style="overflow-x:auto;margin:8px 0"><code style="display:block;white-space:pre;overflow-wrap:normal">${safe(deliveryText(fields))}</code></div><button class="btn o s" data-a="stockCopy:${safe(id)}:${i}">Copiar linha completa</button> <button class="btn o s" data-a="stockPdf:${safe(id)}:${safe(a.id)}">${I('dl')}Baixar PDF</button></div>`;
  }
 
