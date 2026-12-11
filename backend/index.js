@@ -24944,6 +24944,32 @@ async function stockAdminRoute(request, env, path, user) {
   if (path === "/admin/stock/sync-lots" && method === "POST") {
     return await syncLots(env, user);
   }
+  if (path === "/admin/stock/import-contas" && method === "POST") {
+    if (!env.LOTS_DB) return json9({ error: "LOTS_DB n\xE3o configurado" }, 503);
+    let body;
+    try { body = await request.json(); } catch { return json9({ error: "Invalid JSON" }, 400); }
+    if (!Array.isArray(body?.contas) || !body.contas.length || body.contas.length > 2000)
+      return json9({ error: "Envie de 1 a 2000 contas" }, 400);
+    const onde = String(body.onde || "").trim();
+    if (!onde) return json9({ error: "Informe o produto (onde)" }, 400);
+    let added = 0, duplicates = 0;
+    for (const c of body.contas) {
+      const email = String(c.email || c.usuario || "").trim();
+      const senha = String(c.senha || "").trim();
+      if (!email || !senha) continue;
+      const dup = await env.LOTS_DB.prepare(
+        "SELECT 1 FROM contas WHERE email=? AND senha=? AND onde=?"
+      ).bind(email, senha, onde).first();
+      if (dup) { duplicates++; continue; }
+      const lote = JSON.stringify(c);
+      await env.LOTS_DB.prepare(
+        "INSERT INTO contas (email, senha, onde, lote) VALUES (?, ?, ?, ?)"
+      ).bind(email, senha, onde, lote).run();
+      added++;
+    }
+    await audit4(env, user, "stock.import_contas", { added, duplicates, onde });
+    return json9({ success: true, added, duplicates });
+  }
   if (path === "/admin/stock/offers" && method === "GET") {
     return json9({ offers: await listOffers(env) });
   }

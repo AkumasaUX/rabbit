@@ -95,6 +95,56 @@ function formatAuthorizedList(records, newline = "\n") {
   return {records,mode,duplicates,total:groups.length};
  }
 
+ // Parser de contas: reconhece campos de acesso e agrupa automaticamente
+ const CONTA_FIELDS=[
+  {re:/^senha\s+(?:do?\s+)?e-?mail$/i,key:'senha_email',label:'Senha E-mail'},
+  {re:/^e-?mail$/i,key:'email',label:'E-mail'},
+  {re:/^usu[aá]rio$/i,key:'usuario',label:'Usuário'},
+  {re:/^user(?:name)?$/i,key:'usuario',label:'Usuário'},
+  {re:/^login$/i,key:'usuario',label:'Usuário'},
+  {re:/^senha$/i,key:'senha',label:'Senha'},
+  {re:/^password$/i,key:'senha',label:'Senha'},
+  {re:/^pass(?:wd)?$/i,key:'senha',label:'Senha'},
+ ];
+ function matchContaField(label){
+  const norm=stripAccents(label).trim();
+  for(const f of CONTA_FIELDS){if(f.re.test(norm))return f}
+  return null;
+ }
+ function parseContasInput(text){
+  const lines=String(text??'').replace(/^﻿/,'').replace(/\r\n?/g,'\n').split('\n');
+  const contas=[];let current={},hasFields=false;
+  const flush=()=>{if(hasFields&&(current.email||current.usuario)&&current.senha){contas.push(current)}current={};hasFields=false};
+  for(const raw of lines){
+   const line=raw.trim();
+   if(!line){flush();continue}
+   const m=/^([^:]+):\s*(.+)$/.exec(line);
+   if(!m)continue;
+   const field=matchContaField(m[1]);
+   if(!field)continue;
+   const value=m[2].trim();
+   if(current[field.key]!==undefined)flush();
+   current[field.key]=value;hasFields=true;
+  }
+  flush();
+  return contas;
+ }
+ function isContaText(text){
+  const lines=String(text??'').replace(/\r\n?/g,'\n').split('\n');
+  let n=0;for(const raw of lines){const m=/^([^:]+):\s*(.+)$/.exec(raw.trim());if(m&&matchContaField(m[1]))n++}
+  return n>=2;
+ }
+ function previewContas(contas){
+  if(!contas.length)return 'Nenhuma conta identificada.';
+  return contas.slice(0,20).map((c,i)=>{
+   const p=[];
+   if(c.usuario)p.push('Usuário: '+c.usuario);
+   if(c.email)p.push('E-mail: '+c.email);
+   if(c.senha)p.push('Senha: '+c.senha);
+   if(c.senha_email)p.push('Senha E-mail: '+c.senha_email);
+   return 'Conta '+(i+1)+'\n'+p.join('\n');
+  }).join('\n\n')+(contas.length>20?'\n\n… mais '+(contas.length-20)+' contas':'');
+ }
  function previewAuthorized(records){
   if(!records.length)return 'Nenhuma unidade válida.';
   return records.slice(0,20).map((r,i)=>'Unidade '+(i+1)+'\n'+r).join('\n\n')+(records.length>20?'\n\n… mais '+(records.length-20)+' unidades':'');
@@ -271,14 +321,16 @@ function formatAuthorizedList(records, newline = "\n") {
   const catalogues=await loadOffers();
   if(!catalogues.length){notice('Cadastre um produto primeiro.');return centralView();}
   o=catalogues.find(x=>x.id===o?.id)||catalogues[0];
-  let records=[],busy=false;
+  let records=[],contas=[],contaMode=false,busy=false;
   const MODEL='Identificador: ITEM-001\nInformações: texto da unidade\nInstruções: como usar\n\nIdentificador: ITEM-002\nInformações: texto da unidade\nInstruções: como usar';
+  const MODEL_CONTA='Usuário: user123\nSenha: minhasenha\nE-mail: email@exemplo.com\nSenha E-mail: senhadoemail\n\nUsuário: user456\nSenha: outrasenha\nE-mail: outro@exemplo.com\nSenha E-mail: outrasenha';
   const refresh=async()=>{const fresh=(await loadOffers()).find(x=>x.id===o.id);if(fresh){Object.assign(o,fresh);const n=$('stkPasteTotals');if(n&&n.isConnected)n.innerHTML=stockLine(o.stock);}};
   view('<style>.stk-paste textarea{width:100%;min-height:260px;font-size:16px;line-height:1.5}.stk-paste .big{font-size:20px;padding:18px 26px;min-height:64px}.stk-paste .stk-msg{font-size:18px;margin:12px 0;min-height:26px}.stk-paste .stk-msg.err{color:#f87171}.stk-paste .stk-msg.ok{color:#4ade80}</style>'
    +'<div class="panel stk-form stk-paste"><h3>Colar texto no estoque</h3>'
    +'<p><small>Copie o texto pronto e clique em <b>Colar agora</b>. Pode ser um bloco ou vários blocos seguidos, separados por linha em branco ou numerados (1., 2.…). Cada bloco vira uma unidade. Valem as mesmas regras da importação TXT: Identificador único e campos descritivos autorizados, sem dados de acesso.</small></p>'
    +'<label for="stkPasteTarget">Produto que receberá as unidades</label><select id="stkPasteTarget">'+catalogues.map(x=>'<option value="'+esc(x.id)+'"'+(x.id===o.id?' selected':'')+'>'+esc(x.platform+' · '+x.name)+'</option>').join('')+'</select><div id="stkPasteTotals">'+stockLine(o.stock)+'</div>'
-   +'<div class="actions"><button class="big" data-st="paste-clip" id="stkPasteClip">📋 Colar agora</button><button class="big" data-st="paste-go" id="stkPasteGo" disabled>✔ Adicionar ao estoque</button></div>'
+   +'<div class="actions"><button class="big" data-st="paste-clip" id="stkPasteClip">📋 Colar agora</button><button class="big" data-st="paste-go" id="stkPasteGo" disabled>✔ Adicionar ao estoque</button><button class="big" data-st="paste-go-contas" id="stkPasteGoContas" disabled style="background:#059669">✔ Enviar contas ao rabbit-lots</button></div>'
+   +'<p id="stkPasteMode" style="font-size:13px;color:var(--muted)"></p>'
    +'<p id="stkPasteMsg" class="stk-msg" role="status" aria-live="polite">Nada colado ainda.</p>'
    +'<label for="stkPasteText">Texto colado (também aceita Ctrl+V ou botão direito → Colar)</label><textarea id="stkPasteText" spellcheck="false"></textarea>'
    +'<details><summary>Prévia (até 20 unidades)</summary><pre id="stkPastePreview" style="white-space:pre-wrap;overflow-wrap:anywhere;max-height:360px;overflow:auto">Nenhuma unidade válida.</pre></details>'
@@ -289,10 +341,22 @@ function formatAuthorizedList(records, newline = "\n") {
     if(st==='paste-back')return centralView();
     if(st==='paste-stock')return stockView(o);
     if(st==='paste-clear'){area.value='';check();area.focus();return}
-    if(st==='paste-model'){try{await navigator.clipboard.writeText(MODEL);say('Modelo copiado. Cole no WhatsApp ou no bloco de notas para preparar os textos.',true);}catch{area.value=MODEL;check();say('Não foi possível copiar sozinho; o modelo foi colocado no campo.',true);}return}
+    if(st==='paste-model'){const m=contaMode?MODEL_CONTA:MODEL;try{await navigator.clipboard.writeText(m);say('Modelo copiado. Cole no WhatsApp ou no bloco de notas para preparar os textos.',true);}catch{area.value=m;check();say('Não foi possível copiar sozinho; o modelo foi colocado no campo.',true);}return}
     if(st==='paste-clip'){
      try{const t=await navigator.clipboard.readText();if(!t||!t.trim()){say('A área de transferência está vazia. Copie o texto e clique de novo.');return}area.value=t;check();}
      catch{say('O navegador não deixou ler a área de transferência. Clique no campo abaixo e cole com Ctrl+V ou botão direito → Colar.');area.focus();}
+     return;
+    }
+    if(st==='paste-go-contas'&&contas.length&&contaMode){
+     if(!confirm('Enviar '+contas.length+' conta(s) para o rabbit-lots (produto: '+o.name+')?'))return;
+     busy=true;
+     const controls=[...document.querySelectorAll('#content [data-st]')];controls.forEach(x=>x.disabled=true);area.disabled=true;target.disabled=true;
+     try{
+      const r=await send('/admin/stock/import-contas','POST',{contas,onde:o.name});
+      say('Pronto: '+r.added+' conta(s) adicionada(s) ao rabbit-lots'+(r.duplicates?'; '+r.duplicates+' já existiam':'')+'.\nUse "Sincronizar promover" para trazer ao estoque.',true);
+      area.value='';contas=[];contaMode=false;
+     }catch(err){say('Erro: '+err.message);}
+     finally{busy=false;area.disabled=false;target.disabled=false;controls.forEach(x=>x.disabled=false);paint();}
      return;
     }
     if(st!=='paste-go'||!records.length)return;
@@ -306,13 +370,25 @@ function formatAuthorizedList(records, newline = "\n") {
     }catch(err){say('Envio interrompido: '+err.message+'. '+total.added+' unidade(s) confirmadas. Confira o estoque antes de colar de novo.');}
     finally{busy=false;area.disabled=false;target.disabled=false;controls.forEach(x=>x.disabled=false);try{await refresh();}catch{}paint();}
    });
-  const area=$('stkPasteText'),target=$('stkPasteTarget'),msg=$('stkPasteMsg'),go=$('stkPasteGo'),preview=$('stkPastePreview');
+  const area=$('stkPasteText'),target=$('stkPasteTarget'),msg=$('stkPasteMsg'),go=$('stkPasteGo'),goContas=$('stkPasteGoContas'),modeLabel=$('stkPasteMode'),preview=$('stkPastePreview');
   const say=(t,ok)=>{msg.textContent=t;msg.classList.toggle('ok',!!ok);msg.classList.toggle('err',!ok);};
-  const paint=()=>{go.disabled=busy||!records.length;preview.textContent=previewAuthorized(records);};
+  const paint=()=>{
+   go.disabled=busy||!records.length||contaMode;
+   goContas.disabled=busy||!contas.length||!contaMode;
+   go.hidden=contaMode;goContas.hidden=!contaMode;
+   preview.textContent=contaMode?previewContas(contas):previewAuthorized(records);
+   modeLabel.textContent=contaMode?'Modo: Contas (Usuário/Senha/E-mail detectados → rabbit-lots)':'Modo: Estoque autorizado (campos descritivos → estoque direto)';
+  };
   const check=()=>{
-   records=[];
+   records=[];contas=[];contaMode=false;
    const raw=area.value;
    if(!raw.trim()){say('Nada colado ainda.',true);paint();return}
+   if(isContaText(raw)){
+    contaMode=true;
+    contas=parseContasInput(raw);
+    say(contas.length?contas.length+' conta(s) identificada(s). Clique em Enviar contas ao rabbit-lots.':'Texto parece ter dados de conta, mas nenhuma conta completa foi encontrada (precisa de pelo menos e-mail ou usuário + senha).',contas.length>0);
+    paint();return;
+   }
    try{const r=parseStockInput(raw,'auto');records=r.records;say(records.length?records.length+' unidade(s) prontas'+(r.duplicates?' ('+r.duplicates+' repetida(s) no texto foram juntadas)':'')+'. Clique em Adicionar ao estoque.':'Nenhuma unidade encontrada no texto.',records.length>0);}
    catch(err){say(err.message);}
    paint();
